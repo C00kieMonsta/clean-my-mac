@@ -1,14 +1,23 @@
 # Clean My Mac
 
-Clean My Mac is a native macOS storage inspector and cleaner built with Tauri 2, Rust, React 19, TypeScript, Vite, and pnpm. It searches for replaceable clutter and unusual storage consumers. You choose what to keep or clean.
+A macOS storage inspector and cleaner built with Tauri, Rust, React, and TypeScript. Find caches, build output, and other large files. Review each finding, then move selected items to the Trash.
 
-Scans run locally. The app does not upload file names, paths, or contents, and it has no analytics or account service. It does not read file contents to calculate sizes. It skips symbolic links. Nothing is removed during a scan.
+Scans run locally. The app has no analytics or account service and does not upload file names, paths, or contents.
 
-![Clean My Mac overview in browser preview, showing sample storage and cleanup data](docs/assets/preview.png)
+![Clean My Mac overview with sample storage and cleanup data](docs/assets/preview.png)
 
-## Get started
+## Features
 
-The native app requires macOS 13 or later. Install Xcode Command Line Tools, Node.js 22, pnpm 10.20.0, and stable Rust, then run:
+- **Quick and deep scans.** Inspect known cache locations, agent transcripts, developer output, and large downloads. Deep scan also searches common project folders.
+- **Review before cleanup.** See each item's path, size, and risk. Cleanup requires confirmation and moves eligible items to the macOS Trash.
+- **Source protection.** Keep recognized source folders, Git repositories, tracked files, and worktrees protected. Verified generated output can remain eligible.
+- **System insights.** Inspect snapshots, memory use, launch services, Docker storage, and deleted files held open by processes.
+
+Scans have time and entry limits and may return partial results. Source detection relies on recognized formats and project markers. Review each path before cleanup. See the [privacy and cleanup model](docs/PRIVACY.md) for coverage and limitations.
+
+## Getting started
+
+Native development requires macOS 13 or later, Xcode Command Line Tools, Node.js 22, pnpm 10.20.0, and stable Rust.
 
 ```sh
 git clone https://github.com/C00kieMonsta/clean-my-mac.git
@@ -17,64 +26,58 @@ pnpm install --frozen-lockfile
 pnpm desktop
 ```
 
-Use `pnpm dev` for a browser preview with sample data. It works without the native toolchain and cannot read or change files. See the [contribution guide](CONTRIBUTING.md) for full setup instructions.
+For a browser preview, run `pnpm dev` and open <http://127.0.0.1:1427>. The preview uses sample data and cannot read or change local files. It requires Node.js and pnpm, and also works on Linux and Windows.
 
-The app is in active development. Public signed installers are not yet provided by this repository's build workflow. See [Downloading](#downloading) for the current packaging process.
+The [contribution guide](CONTRIBUTING.md) covers toolchain setup and development workflows.
 
-## Contribute
+## Using the app
 
-Contributions are welcome, including bug reports, documentation, tests, accessibility fixes, and new features. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the fork workflow and checks, and the [architecture guide](docs/ARCHITECTURE.md) for a code map.
+1. Run a quick scan, or enable **Deep scan** to include common project folders.
+2. Review the findings. Select **Potential cleanup** to show eligible items, then select items individually or use **Select all eligible**.
+3. Open **Review cleanup**, check the paths, and confirm **Move to Trash**. Some items require a separate risk acknowledgement.
+4. Use **Scan again** to refresh findings. Cleanup updates disk capacity and removes completed items without starting another deep scan.
 
-- [Report a bug, suggest a feature, or ask a question](https://github.com/C00kieMonsta/clean-my-mac/issues/new/choose).
-- [Find a good first issue](https://github.com/C00kieMonsta/clean-my-mac/labels/good%20first%20issue).
-- [Report a security vulnerability privately](SECURITY.md).
-- Follow the [code of conduct](CODE_OF_CONDUCT.md).
+Sensitive app data and protected source folders remain read-only. A manually added folder is reviewed as one item and must pass the same cleanup protections.
 
-## Finding clutter
+Files in the Trash continue to use disk space. The app keeps the latest cleanup receipt in memory with the original paths. Another completed cleanup replaces it, and quitting the app clears it. Finder's **Put Back** option may not be available.
 
-Quick scan checks known coding-agent transcripts, named application and developer caches, selected temporary build output, Xcode DerivedData, and large files directly in Downloads. It also reports selected model and app data as read-only findings. Deep scan adds bounded discovery under common project folders such as `Developer`, `Projects`, `Code`, and `src`. It looks for known build artifacts, dependency folders, and Git-linked worktrees. Worktrees are inspection-only. It can find more locations, but it does not search every disk path.
-
-The scan has independent safety limits. Agent history is limited to 5 seconds, 30,000 visited entries, and 1,500 findings. Quick scans limit temporary output to 10 seconds and 200,000 entries. Deep scans allow 120 seconds and 3,000,000 entries for this stage. Other scan stages use 30-second and 500,000-entry limits, with up to 5,000 findings. Deep discovery has its own 20-second, 50,000-entry, depth-7, and 2,500-candidate limits. Additional measurement allows 30 seconds and 500,000 entries in quick scans, or 120 seconds and 3,000,000 entries in deep scans. The app reports when a scan reaches a limit, so results may be partial.
-
-Some findings are intentionally read-only because they may contain valuable or required data. Examples include local model downloads, Android SDKs and virtual devices, iPhone backups, Xcode archives and device logs, Cursor application databases, Docker's virtual machine disk, and some project build output. These findings help explain disk use. They cannot be selected for deletion by Clean My Mac.
-
-The System insights view separately reports local snapshots, top memory-using processes, launch services with missing executable paths, and deleted files still held open by processes. These are context only. The app does not delete snapshots, unload services, or stop processes. Buttons open the relevant macOS Storage, Time Machine, and Login Items settings.
-
-## Reviewing and cleaning
-
-Each finding shows its path, size, age or reason where available, and cleanup risk. You can select individual findings. Click Potential cleanup to show only eligible findings, then use Select all eligible or choose individual checkboxes. Cleanup updates disk capacity and removes completed entries without forcing another deep scan. Use Scan again when you want a fresh scan. Recent or active histories and caches, model caches, personal Downloads files, and manually selected folders require a risk acknowledgement. Sensitive app data and protected worktrees remain read-only.
-
-Ordinary files are moved to the macOS Trash after you review and confirm. They continue to use disk space until the Trash is emptied. Before cleanup, the app checks again that the item is unchanged, inside an approved location, and safe to move. A changed path, unsafe link, path outside the cleanup allowlist, or item that cannot safely be moved is rejected.
-
-Source protection keeps Git worktrees, repositories, recognized project source folders and tracked source files read-only. The scanner checks paths and filesystem metadata, not source contents. Verified generated output and dependency caches, including `node_modules`, can remain selectable when checks find no tracked source or nested repository. The app also checks manually selected folders and repeats source checks before cleanup. Detection relies on recognized names, markers, and source formats. It cannot promise detection of every custom or unrecognized source format, so review each path before confirming cleanup. See [the privacy and cleanup model](docs/PRIVACY.md) for details.
-
-The cleanup receipt lists only items successfully moved to Trash by the latest completed cleanup response. It stays in memory while the app is open. A later completed cleanup replaces it, and quitting the app clears it. The receipt is not saved to disk. It shows original paths so you can restore items manually. Finder's Put Back option may not be available.
-
-## Storage numbers
-
-The overview uses macOS's available-for-important-use capacity for its used/available headline and bar. This includes both immediately free and reclaimable space. Physical free space is shown separately. Capacity refreshes every 30 seconds without rescanning files. The scanned-folder total is separate from the disk capacity bar because the cleanup scan does not cover the whole disk. macOS decides when to reclaim purgeable space. This estimate is not a measurement of snapshot sizes or a guarantee of space Clean My Mac can free. Local snapshots are listed for information only.
+The storage overview includes space macOS considers reclaimable. The scanned-folder total is a partial inventory and is separate from disk capacity. See [storage accounting](docs/PRIVACY.md#storage-accounting) for details.
 
 ## Development commands
 
 | Command | Purpose |
 | --- | --- |
-| `pnpm dev` | Browser preview with sample data |
-| `pnpm desktop` | Native app in development mode on macOS |
-| `pnpm check` | TypeScript, frontend tests and build, Rust formatting, tests, and Clippy |
-| `pnpm test:smoke` | Browser smoke test with the preview running and Google Chrome installed |
+| `pnpm dev` | Start the browser preview |
+| `pnpm desktop` | Start the native development app on macOS |
+| `pnpm check` | Run TypeScript checks, frontend tests and build, Rust formatting, Rust tests, and Clippy |
+| `pnpm test:smoke` | Test the browser preview with Google Chrome |
 | `pnpm desktop:app` | Build and open a local development app bundle |
 | `pnpm desktop:build` | Build an app bundle and disk image |
 
-See [the build and release guide](docs/RELEASE.md) for local builds and download packaging.
+The smoke test requires a running preview. Native commands require macOS. See the [build and release guide](docs/RELEASE.md) for packaging and signing.
 
-## Privacy and safety
+## Downloads
 
-Cleanup scans inspect known locations under your home folder. You can also choose a folder manually. A manually chosen folder is reviewed as one item. Source checks can reject it if it contains recognized project source or a Git repository. The scanner does not follow symbolic links. Clean My Mac does not request administrator access, use `sudo`, or erase files directly. It does not scan the whole disk or clean operating system folders. See [the privacy and cleanup model](docs/PRIVACY.md) for details.
+Build from source using the steps above. The manual packaging workflow produces Apple silicon and Intel DMGs as GitHub Actions artifacts. It does not publish GitHub Releases.
 
-## Downloading
+Default artifacts are ad-hoc signed and intended for local testing. The [release guide](docs/RELEASE.md#signed-distribution) describes Developer ID signing and notarization for public distribution.
 
-The manual GitHub Actions workflow builds Apple silicon and Intel DMG files and attaches them to the workflow run. An ad-hoc signed build is for local testing and is not ready for public download. Public distribution requires an Apple Developer ID signature and notarization. Once Apple signing credentials are configured in GitHub Actions, select the signed and notarized option in the workflow.
+## Contributing
+
+Bug reports, documentation, tests, accessibility improvements, and code contributions are welcome. Start with the [contribution guide](CONTRIBUTING.md) or browse [good first issues](https://github.com/C00kieMonsta/clean-my-mac/labels/good%20first%20issue).
+
+Use the [issue forms](https://github.com/C00kieMonsta/clean-my-mac/issues/new/choose) for bugs, feature requests, and questions. Report vulnerabilities through the [security policy](SECURITY.md). All participants must follow the [code of conduct](CODE_OF_CONDUCT.md).
+
+## Documentation
+
+| Guide | Contents |
+| --- | --- |
+| [Contributing](CONTRIBUTING.md) | Setup, tests, and pull requests |
+| [Architecture](docs/ARCHITECTURE.md) | Code map and frontend/native boundaries |
+| [Privacy and cleanup](docs/PRIVACY.md) | Data access, scan limits, and cleanup protections |
+| [Build and release](docs/RELEASE.md) | Local bundles, CI artifacts, and signing |
+| [Maintainer guide](docs/MAINTAINING.md) | Review, repository settings, and dependency updates |
 
 ## License
 
-Clean My Mac is available under the [MIT license](LICENSE). Third-party dependencies retain their own licenses.
+[MIT](LICENSE). Third-party dependencies retain their own licenses.

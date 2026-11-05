@@ -5,7 +5,7 @@ body:
   - type: textarea
     id: question
     attributes:
-      label: Your question
-      description: Include what you tried and links to relevant documentation. Remove personal paths, credentials, and private file contents.
+      label: Question
+      description: Describe what you tried and link relevant documentation. Remove personal paths, credentials, and private file contents.
     validations:
       required: true

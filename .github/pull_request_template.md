@@ -1,15 +1,17 @@
-## Problem and change
+## Change
 
-Describe the problem, the resulting behavior, and any related issue. Add screenshots for visual changes, using sample data.
+Describe the problem and resulting behavior. Link related issues. Include screenshots for visual changes, using sample data.
 
 ## Validation
 
-List the checks you ran and their results. For native changes, include your macOS version and architecture. Explain any checks you could not run.
+List the checks you ran and their results. For native changes, include the macOS version and processor architecture. Explain any checks you could not run.
 
-- [ ] I ran the checks relevant to this change. See [CONTRIBUTING.md](../CONTRIBUTING.md).
-- [ ] I added or updated regression tests for changed behavior, where needed.
-- [ ] I updated documentation for changed setup, commands, or behavior, where needed.
+- [ ] Relevant checks pass. See [the contribution guide](https://github.com/C00kieMonsta/clean-my-mac/blob/main/CONTRIBUTING.md).
+- [ ] Behavior changes have regression coverage where needed.
+- [ ] Documentation reflects changes to behavior, setup, or commands.
 
-## Cleanup or privacy impact
+## Cleanup and privacy
 
-If this changes scan locations, cleanup eligibility, source protection, or data access, describe the impact and the tests for protected paths. Otherwise write "None". Remove personal paths, credentials, and private file contents from this pull request.
+Describe any impact on scan locations, cleanup eligibility, source protection, or data access. Include tests for protected paths. Write "None" if this does not apply.
+
+Remove personal paths, credentials, and private file contents before submitting.

@@ -1,52 +1,119 @@
 # Privacy and cleanup model
 
-Clean My Mac runs on your Mac. Scan results, paths, and file contents are not sent to a server. The app has no analytics or account service. Cleanup scans read filesystem metadata to find candidate sizes and do not open file contents to display or measure them. They skip symbolic links and do not scan the whole disk. Separate system insights query macOS for limited diagnostic information described below.
+This document describes what Clean My Mac reads, how it selects cleanup candidates, and which protections apply before files are moved. For setup and usage, see the [README](../README.md).
+
+## Data access
+
+Clean My Mac runs locally. It does not upload scan results, file names, paths, or contents. It has no analytics or account service.
+
+Cleanup scans use directory entries and filesystem metadata to measure candidate sizes. They do not open file contents for measurement or display. The scanner skips symbolic links. System insights also read local diagnostic information, including launch-service property lists, as described below.
+
+Agent transcripts can contain prompts, tool output, paths, and source code. The app displays their names, paths, sizes, and cleanup reasons. It does not inspect or copy transcript contents for display.
+
+Authentication files, credentials, keychains, browser passwords, cookies, browsing history, and protected application data are excluded from cleanup. Browser cleanup candidates are limited to cache subfolders.
 
 ## Scan coverage
 
-Quick scan checks known locations under the signed-in user's home folder. These include agent transcript folders, named caches and logs, selected developer data, Xcode DerivedData, generated `cdk.out` and Jest folders in the current user's temporary directory, and large files directly inside Downloads.
+**Quick scan** checks known locations in the signed-in user's home folder and temporary directory. These include agent transcripts, application and developer caches, selected developer data, Xcode DerivedData, temporary build output, and large files directly in Downloads.
 
-Deep scan includes the quick scan and adds bounded discovery under `~/Developer`, `~/Projects`, `~/Code`, and `~/src`. It looks for recognized project outputs such as Rust `target` folders, `node_modules`, JavaScript framework output, Python environments and bytecode, test reports, QA screenshots, qualifying `dist` or `build` folders, and linked Git worktrees. All scan modes also check known application cache locations, browser profile cache subfolders, and direct children of `~/Library/Caches` and `~/.cache` that are not on the exclusion list. Project discovery reads directory names and selected marker metadata. It does not read source file contents. Git worktrees are reported for inspection only and cannot be cleaned by the app.
+**Deep scan** includes quick-scan coverage and adds bounded discovery under `~/Developer`, `~/Projects`, `~/Code`, and `~/src`. It looks for recognized generated output, dependency folders, and linked Git worktrees. Worktrees are inspection-only.
 
-The scanner uses per-stage limits to stay responsive. Agent history is limited to 5 seconds, 30,000 visited entries, and 1,500 findings. Quick scans limit temporary output to 10 seconds and 200,000 entries. Deep scans allow 120 seconds and 3,000,000 entries for this stage. The other primary scan stages have 30-second and 500,000-entry limits, with at most 5,000 findings. Deep discovery has separate limits of 20 seconds, 50,000 entries, depth 7, and 2,500 candidates. Git discovery has a separate 20-second stage for repositories already found. Measuring additional findings has another 30-second and 500,000-entry limit for quick scans, or 120 seconds and 3,000,000 entries for deep scans. Limits apply to separate stages and are not a promise that every scan finishes within one combined time limit. Warnings indicate when results may be partial.
+Both modes check known application caches, browser-profile cache subfolders, and eligible direct children of `~/Library/Caches` and `~/.cache`. The app does not scan the entire disk or clean operating-system folders.
 
-| Finding type | Examples |
+| Category | Examples |
 | --- | --- |
 | Agent history | JSONL transcripts in `~/.codex/sessions`, `~/.codex/archived_sessions`, and `~/.claude/projects` |
-| Known caches | Package and build caches such as npm, pnpm, Yarn, Bun, Deno, pip, uv, Gradle, Maven, NuGet, Go, pre-commit, Playwright, Puppeteer, Cypress, CocoaPods, Homebrew, SwiftPM, and Xcode caches |
-| App and browser caches | Spotify, Stremio, browser profile cache folders for Chrome, Firefox, and Edge, and other direct cache folders under `~/Library/Caches` or `~/.cache` |
-| Developer output | Xcode DerivedData, Rust build output, project dependency folders, framework output, Python environments, test coverage, and QA screenshots |
+| Package and build caches | npm, pnpm, Yarn, Bun, Deno, pip, uv, Gradle, Maven, NuGet, Go, pre-commit, Playwright, Puppeteer, Cypress, CocoaPods, Homebrew, SwiftPM, and Xcode caches |
+| Application caches | Spotify, Stremio, Chrome, Firefox, Edge, and eligible folders under `~/Library/Caches` or `~/.cache` |
+| Developer output | Xcode DerivedData, Rust `target` folders, `node_modules`, framework output, Python environments and bytecode, test reports, QA screenshots, and qualifying `dist` or `build` folders |
 | Temporary output | `cdk.out*` and `jest_*` directories directly inside the current user's temporary directory |
 | Large downloads | Files of at least 512 MiB directly inside `~/Downloads` |
 
-Some findings are marked sensitive and are read-only. They can explain storage use, but cannot be selected for cleanup in the app. These include Hugging Face, Ollama, LM Studio, and llama.cpp model data; Android SDKs and virtual devices; iPhone and iPad backups; Xcode archives and device logs; Cursor application state and databases; Docker's virtual machine disk; and some project build output. Removing these may delete personal state, offline models, backups, or data used by active apps.
+### Read-only findings
 
-Agent transcripts may contain prompts, tool output, paths, or source code. The app shows names, paths, sizes, and cleanup reasons so you can review them. It does not inspect or copy transcript contents for display. Authentication files, credentials, keychains, browser passwords, cookies, browsing history, and protected application data are excluded. Browser cleanup candidates are cache subfolders only.
+Some findings explain storage use but cannot be selected for cleanup:
 
-## System insights
+- Local model data from Hugging Face, Ollama, LM Studio, and llama.cpp.
+- Android SDKs and virtual devices.
+- iPhone and iPad backups.
+- Xcode archives and device logs.
+- Cursor application state and databases.
+- Docker's virtual machine disk.
+- Protected project output, source folders, repositories, and worktrees.
 
-System insights are read-only. Docker usage is read through `docker system df` with a separate eight-second timeout. It lists images, containers, volumes, and build cache without pruning them. Unused volumes can still contain valuable databases. They report local Time Machine or APFS snapshots and purgeability when macOS provides it, the top 20 processes by resident memory, launch-agent and launch-daemon plist labels and executable paths, and deleted files that are still open by a process. Launch-agent inspection reads only the label and `Program` or first `ProgramArguments` value. It does not read launch-agent environment variables or expose the remaining argument list. A missing executable path is only a possible orphan, not proof that an app was uninstalled.
+These locations may contain personal state, backups, offline models, or data required by an application.
 
-The app does not delete or resize snapshots, unload launch services, terminate processes, or close open files. It provides links to macOS Storage, Time Machine, and Login Items settings, plus Disk Utility so you can review system-managed items there. macOS may reclaim purgeable snapshots when it needs space.
+### Scan limits
 
-The storage headline and bar use macOS's available-for-important-use capacity, including reclaimable space. Physical free space and the reclaimable portion are shown separately. Capacity refreshes every 30 seconds without rescanning files or changing the cleanup registry. Scanned-folder sizes are a separate, partial inventory. It is an operating-system estimate, not a guarantee that Clean My Mac can reclaim it. It does not represent snapshot sizes, and snapshots are not included as cleanup candidates.
+Each stage has its own time and entry limits. These limits are not a single total duration for a scan. The app reports warnings when results may be partial.
+
+| Stage | Quick scan | Deep scan |
+| --- | --- | --- |
+| Agent history | 5 seconds; 30,000 visited entries; 1,500 findings | Same |
+| Temporary output | 10 seconds; 200,000 visited entries | 120 seconds; 3,000,000 visited entries |
+| Other primary stages | 30 seconds; 500,000 visited entries per stage | Same |
+| Project discovery | Not included | 20 seconds; 50,000 visited entries; depth 7; 2,500 candidates |
+| Git discovery for known repositories | Not included | Separate 20-second stage |
+| Additional measurement | 30 seconds; 500,000 visited entries | 120 seconds; 3,000,000 visited entries |
+
+The overall scan result is limited to 5,000 findings.
 
 ## Source protection
 
-Git worktrees, repositories, recognized project source folders, and Git-tracked files are protected from cleanup. Worktrees can be listed for inspection, but are never removed by Clean My Mac. This applies to scan results and folders added manually.
+Git repositories, worktrees, tracked files, and recognized project source folders are protected from cleanup. These checks also apply to folders added manually.
 
-Some generated locations can still be selected. Examples include verified `node_modules` and build output. They are eligible only when source checks find no Git-tracked source or nested repository. The scanner uses file paths, recognized manifest names, directory markers, and Git's read-only tracked-file listing. It does not read or upload source file contents.
+Verified generated output and dependency folders can remain eligible. Checks must find no tracked source or nested repository in the candidate. Detection uses paths, recognized manifest names, directory markers, and Git's read-only tracked-file listing. It does not inspect source-file contents.
 
-The app checks candidates during scanning, checks a manually chosen folder before accepting it, and repeats checks immediately before moving an item to Trash. The final check detects content changes that affect the scan's safety fingerprint. If a check fails or Git metadata cannot be inspected, the item stays protected. Detection is based on recognized source formats and project markers. It cannot guarantee protection for every custom or unrecognized source format. Review candidate paths before confirming cleanup.
+The app checks candidates during scanning, before accepting a manually selected folder, and again before cleanup. If a required check fails or Git metadata cannot be inspected, cleanup is rejected.
+
+Source detection relies on recognized formats and project markers. It cannot identify every custom source format. Review each path before confirming cleanup.
 
 ## Cleanup
 
-Hard-linked files are counted once within each finding. APFS snapshots and shared blocks can still make listed sizes differ from physical space released.
+Scanning does not change files. Cleanup requires a selection and confirmation. Recent or active histories and caches, model cache data, Downloads files, and manually selected folders require an explicit risk acknowledgement. Read-only findings remain ineligible.
 
-A scan does not change files. You select eligible findings and confirm the cleanup. Recent or active histories and caches, model cache data, Downloads files, and manually chosen folders require an explicit risk acknowledgement. Sensitive findings and protected worktrees are not cleanable.
+Before moving an item, the app validates its path, cleanup policy, source protection, and metadata fingerprint against the registered scan result. The fingerprint detects changes in measured metadata; it is not a hash of file contents. Changed metadata, unsafe links, paths outside an approved root, and overlapping selections are rejected or skipped.
 
-Ordinary files are moved to macOS Trash. They continue using disk space until Trash is emptied. A manually selected folder is treated as one item, but source checks can reject it before it is accepted or cleaned. A path that changed since scanning, contains a symbolic link, is outside an approved root, overlaps another selected path, or cannot safely be moved is rejected or skipped. The app does not permanently unlink files or request administrator access.
+Eligible files are moved to the macOS Trash. They continue to occupy disk space until the Trash is emptied. The app does not permanently unlink files, request administrator access, or use `sudo`.
 
-Cleanup receipts exist only in memory. A receipt lists successfully moved items from the latest completed cleanup response, including original paths and sizes. Another completed cleanup response replaces that list. Quitting the app discards it. The app does not save receipts to disk. Trash items can be dragged to their listed original folders; Finder's Put Back option may not be available.
+A manually selected folder is treated as one item. It must pass source and path checks before it is accepted and before it is moved.
 
-Session cleanup removes transcript files only. Agent databases and workspace indexes stay intact, so an agent may still list a removed conversation until its own index refreshes.
+### Cleanup receipts and restoration
+
+The latest completed cleanup response creates an in-memory receipt of successfully moved items, including their original paths and sizes. Another completed response replaces the receipt. Quitting the app discards it. Receipts are not saved to disk.
+
+To restore an item, move it from the Trash to its original folder. Finder's **Put Back** option may not be available.
+
+Agent-session cleanup removes transcript files only. Agent databases and workspace indexes remain intact. An agent may continue to list a removed conversation until its own index refreshes.
+
+## System insights
+
+System insights are read-only. They report:
+
+| Insight | Information read |
+| --- | --- |
+| Snapshots | Local Time Machine and APFS snapshots, with purgeability when macOS provides it |
+| Memory | The 20 processes using the most resident memory |
+| Launch services | Launch-agent and launch-daemon labels and executable paths |
+| Open deleted files | Files that have been deleted but remain open in a process |
+| Docker | Image, container, volume, and build-cache usage from `docker system df` |
+
+Launch-service inspection parses local plist files and extracts the label and `Program` value, or the first `ProgramArguments` entry. The app does not display environment variables or the remaining argument list. A missing executable path suggests a possible orphan; it does not prove that an application was uninstalled.
+
+Docker inspection has a separate eight-second timeout. It does not prune data. An unused volume may still contain a database or other valuable files.
+
+The app does not delete snapshots, unload services, terminate processes, or close open files. It provides links to macOS Storage, Time Machine, Login Items, and Disk Utility for further review.
+
+## Storage accounting
+
+The storage headline and bar use macOS's available-for-important-use capacity. This includes physical free space and space macOS considers reclaimable. The app shows physical free space and the reclaimable portion separately.
+
+Capacity refreshes every 30 seconds without rescanning files or changing the cleanup registry. The scanned-folder total is a separate, partial inventory.
+
+Reclaimable capacity is an operating-system estimate. It is not a measurement of snapshot sizes or a guarantee of space the app can free. macOS decides when to reclaim purgeable space.
+
+Hard-linked files are counted once within each finding. APFS snapshots and shared blocks can cause reported sizes to differ from physical space released.
+
+## Reporting a problem
+
+Report vulnerabilities and cleanup-protection failures through the [security policy](../SECURITY.md). Use the [issue forms](https://github.com/C00kieMonsta/clean-my-mac/issues/new/choose) for other bugs and questions. Remove personal information from reports and screenshots.

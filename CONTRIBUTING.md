@@ -1,18 +1,24 @@
-# Contributing to Clean My Mac
+# Contributing
 
-Bug reports, documentation, tests, accessibility improvements, and code contributions are welcome. Start with an issue marked [good first issue](https://github.com/C00kieMonsta/clean-my-mac/labels/good%20first%20issue), or report a problem you can reproduce. You can contribute documentation and use the browser preview without a Mac. Native development and verification require macOS.
+Contributions to Clean My Mac are welcome, including bug reports, documentation, tests, accessibility improvements, and code changes. Browse [good first issues](https://github.com/C00kieMonsta/clean-my-mac/labels/good%20first%20issue) for scoped tasks, or report a problem you can reproduce.
 
-Read the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md), rather than a public issue.
+All participants must follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md).
 
-## Set up a development environment
+## Development setup
 
-For native development, use macOS 13 or later with:
+| Requirement | Browser preview | Native app |
+| --- | --- | --- |
+| Operating system | macOS, Linux, or Windows | macOS 13 or later |
+| Node.js | 22 | 22 |
+| pnpm | 10.20.0 | 10.20.0 |
+| Rust | Not required | Stable, with rustfmt and Clippy |
+| Xcode Command Line Tools | Not required | Required |
 
-- Xcode Command Line Tools. Install them with `xcode-select --install`.
-- Node.js 22 and pnpm 10.20.0. The root `package.json` records the pnpm version. If your Node installation provides Corepack, run `corepack enable`. Otherwise install pnpm 10.20.0 using the [pnpm installation guide](https://pnpm.io/installation).
-- Stable Rust installed through [rustup](https://rustup.rs/). The repository's `rust-toolchain.toml` selects stable Rust with rustfmt and Clippy.
+The root `package.json` pins pnpm. If your Node.js installation includes Corepack, enable it with `corepack enable`. Otherwise, install the pinned version using the [pnpm installation guide](https://pnpm.io/installation).
 
-Fork the repository on GitHub, then clone your fork:
+For native development, install Xcode Command Line Tools with `xcode-select --install` and Rust through [rustup](https://rustup.rs/). The repository's `rust-toolchain.toml` selects stable Rust and the required components.
+
+Fork the repository on GitHub. Replace `YOUR-USERNAME` below with your GitHub username:
 
 ```sh
 git clone https://github.com/YOUR-USERNAME/clean-my-mac.git
@@ -21,54 +27,37 @@ git switch -c fix/short-description
 pnpm install --frozen-lockfile
 ```
 
-No Apple account, signing certificate, API key, or environment file is needed to contribute.
+Local development does not require an Apple account, signing certificate, API key, or environment file.
 
-Start with the browser preview:
+## Local development
+
+Start the browser preview:
 
 ```sh
 pnpm dev
 ```
 
-Open <http://127.0.0.1:1427>. This mode uses sample data and cannot read or change local files. Frontend development also works on Linux and Windows with Node.js and pnpm.
+Open <http://127.0.0.1:1427>. The preview uses sample data and cannot read or change local files.
 
-For the native app on macOS:
+On macOS, start the native app:
 
 ```sh
 pnpm desktop
 ```
 
-The native app uses real filesystem metadata. Use disposable test files when testing cleanup. Build scripts and release packaging are covered in the [release guide](docs/RELEASE.md).
+The native app reads real filesystem metadata. Use disposable files when testing cleanup. See the [architecture guide](docs/ARCHITECTURE.md) for the code map and the [privacy model](docs/PRIVACY.md) for expected behavior.
 
-## Find your way around
+## Tests
 
-See the [architecture guide](docs/ARCHITECTURE.md) for code locations, the frontend/native boundary, and cleanup rules. The [privacy and cleanup model](docs/PRIVACY.md) describes the intended behavior.
-
-## Make a focused change
-
-Open an issue before a large feature, new dependency, or change to cleanup eligibility. Small fixes and documentation updates can go straight to a pull request.
-
-- Follow the style of the surrounding code. Format Rust with `cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml`.
-- Add regression tests for behavior changes. Use temporary directories and synthetic data, not your own files or agent transcripts.
-- Keep shared TypeScript types and Rust serialization in sync.
-- Preserve cleanup protections. A change to the allowlist, source protection, symlink handling, or final cleanup checks needs tests for both eligible and protected paths.
-- Update documentation when user-visible behavior, setup, or commands change.
-- Commit dependency lockfiles when dependencies change. Avoid unrelated upgrades and generated build output.
-
-Contributions are accepted under the project's [MIT license](LICENSE). Only submit work you have permission to contribute. Third-party code and assets must retain their required license notices.
-
-## Run checks
-
-On macOS, run the same checks used in CI:
+Run the full check suite on macOS:
 
 ```sh
 pnpm check
 ```
 
-This runs TypeScript checks, frontend tests and build, Rust formatting, Rust tests, and Clippy. Rust checks use `Cargo.lock` with `--locked`.
+This runs TypeScript checks, frontend tests and build, Rust formatting, Rust tests, and Clippy. Cargo uses `--locked` to preserve dependency resolution. Native diagnostics that inspect the current user's filesystem are ignored by default and are not required for CI.
 
-Three native diagnostics are ignored by default because they inspect the current user's real filesystem. They are not required for contributions or CI. Keep ordinary regression tests isolated with temporary fixtures.
-
-For frontend-only development on any supported Node.js platform:
+For frontend development on any supported platform:
 
 ```sh
 pnpm typecheck
@@ -76,22 +65,41 @@ pnpm test
 pnpm build
 ```
 
-The optional browser smoke test checks review gating, protected selections, navigation, search, and the minimum window size. With Google Chrome installed and `pnpm dev` running in another terminal:
+For the browser smoke test, install Google Chrome and keep `pnpm dev` running in another terminal:
 
 ```sh
 pnpm test:smoke
 ```
 
-On Linux or Windows, set `CHROME_PATH` to your Chrome or Chromium executable. Set `PREVIEW_URL` if you use a different preview address. Screenshots are written to the ignored `artifacts/` directory.
+The smoke test covers cleanup review, protected selections, navigation, search, and the minimum window size. Set `CHROME_PATH` if Chrome or Chromium is outside the default macOS location. Set `PREVIEW_URL` to test a different preview address. Screenshots are written to the ignored `artifacts/` directory.
 
-## Open a pull request
+To refresh the README screenshot, copy `artifacts/overview.png` to `docs/assets/preview.png` after a successful smoke test with sample data.
 
-Target `main` from your fork. Explain the problem, the change, and how you tested it. Add screenshots for visual changes, using sample data. Remove usernames, personal paths, credentials, and transcript contents from reports and screenshots.
+## Change guidelines
 
-The pull request template lists the review details. CI runs frontend checks on Linux and native checks on macOS. Fork pull requests do not need signing secrets. GitHub may ask a maintainer to approve the first workflow run from a new contributor.
+Open an issue before a large feature, new dependency, or change to cleanup eligibility. Small fixes and documentation updates can go straight to a pull request.
 
-The repository owner, [@C00kieMonsta](https://github.com/C00kieMonsta), reviews contributions. Keep discussion in the issue or pull request so others can follow it. Review timing depends on maintainer availability.
+- Follow the surrounding code style. Format Rust with `cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml`.
+- Add regression tests for behavior changes. Use temporary directories and synthetic data.
+- Keep shared TypeScript types and Rust serialization in sync.
+- Test both eligible and protected paths when changing cleanup policy, source protection, symlink handling, or final validation.
+- Update documentation when behavior, setup, or commands change.
+- Include lockfile changes when updating dependencies. Keep unrelated upgrades and generated output out of the pull request.
 
-## Report bugs and suggest features
+## Pull requests
 
-Use the [issue forms](https://github.com/C00kieMonsta/clean-my-mac/issues/new/choose). For bugs, include the app version or commit, macOS version, processor architecture, reproduction steps, and expected behavior. Use a small synthetic example where possible. If cleanup affects the wrong files, stop testing on personal data and follow the [security policy](SECURITY.md).
+Target `main` from your fork and complete the pull request template. Describe the problem, resulting behavior, and validation. For visual changes, include screenshots made with sample data. Remove personal paths, credentials, and transcript contents from all reports and screenshots.
+
+CI checks the frontend on Linux and the native backend on macOS. Fork pull requests do not use signing secrets. GitHub may require maintainer approval before running a new contributor's workflow.
+
+The repository owner, [@C00kieMonsta](https://github.com/C00kieMonsta), reviews contributions. Keep technical discussion in the issue or pull request. Review timing depends on maintainer availability.
+
+## Bug reports and feature requests
+
+Use the [issue forms](https://github.com/C00kieMonsta/clean-my-mac/issues/new/choose). Bug reports should include the app version or commit, operating system, processor architecture, reproduction steps, and expected behavior. Prefer a small example with synthetic files.
+
+If cleanup affects protected files or exposes local data, stop testing on personal files and use [private security reporting](SECURITY.md).
+
+## Licensing
+
+Contributions are accepted under the project's [MIT license](LICENSE). Submit only work you have permission to contribute. Preserve required license notices for third-party code and assets.

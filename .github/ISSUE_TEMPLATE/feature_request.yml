@@ -1,11 +1,11 @@
 name: Feature request
-description: Suggest an improvement and explain the problem it solves.
+description: Propose a feature and explain the problem it solves.
 title: "[Feature]: "
 body:
   - type: textarea
     id: problem
     attributes:
-      label: What problem would this solve?
+      label: Problem
       description: Describe the use case and who it helps.
     validations:
       required: true
@@ -13,11 +13,11 @@ body:
     id: proposal
     attributes:
       label: Proposed behavior
-      description: Describe the result you want and any alternatives you considered.
+      description: Describe the expected result and alternatives you considered.
     validations:
       required: true
   - type: textarea
     id: safety
     attributes:
       label: Cleanup and privacy considerations
-      description: For new scan locations, explain what is safe to clean, what needs protection, and how this can be tested with synthetic files.
+      description: For new scan locations, identify eligible data, required protections, and tests using synthetic files.
