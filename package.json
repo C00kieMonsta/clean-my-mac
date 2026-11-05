@@ -2,6 +2,16 @@
   "name": "clean-my-mac",
   "private": true,
   "version": "0.2.3",
+  "description": "A local-first macOS storage inspector and cleaner built with Tauri, Rust, and React.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/C00kieMonsta/clean-my-mac.git"
+  },
+  "homepage": "https://github.com/C00kieMonsta/clean-my-mac#readme",
+  "bugs": {
+    "url": "https://github.com/C00kieMonsta/clean-my-mac/issues"
+  },
   "packageManager": "pnpm@10.20.0",
   "engines": {
     "node": ">=22"
@@ -11,9 +21,13 @@
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
+    "test:smoke": "pnpm --filter @clean-my-mac/desktop exec node qa/smoke.mjs",
+    "test:rust": "cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml",
+    "check": "pnpm typecheck && pnpm test && pnpm build && pnpm check:rust:fmt && pnpm test:rust && pnpm check:rust",
     "desktop": "pnpm --filter @clean-my-mac/desktop tauri dev",
     "desktop:build": "pnpm --filter @clean-my-mac/desktop tauri build",
     "desktop:app": "sh scripts/build-app.sh",
-    "check:rust": "cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings"
+    "check:rust:fmt": "cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check",
+    "check:rust": "cargo clippy --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings"
   }
 }

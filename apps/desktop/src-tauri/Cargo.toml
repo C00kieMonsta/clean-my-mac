@@ -3,6 +3,9 @@ name = "clean-my-mac"
 version = "0.2.3"
 description = "A careful storage cleaner for macOS"
 authors = ["Clean My Mac"]
+license = "MIT"
+repository = "https://github.com/C00kieMonsta/clean-my-mac"
+publish = false
 edition = "2024"
 
 [lib]

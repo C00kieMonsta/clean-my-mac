@@ -2,6 +2,7 @@
   "name": "@clean-my-mac/desktop",
   "private": true,
   "version": "0.2.3",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

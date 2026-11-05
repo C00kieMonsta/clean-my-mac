@@ -5,6 +5,10 @@ target/
 .env
 .env.*
 !.env.example
+# Apple signing credentials belong in local secure storage or Actions secrets.
+*.p12
+*.pfx
+*.p8
 *.log
 apps/desktop/src-tauri/gen/
 playwright-report/

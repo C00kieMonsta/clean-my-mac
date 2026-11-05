@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/C00kieMonsta/clean-my-mac/security/advisories/new
+    about: Report security or unsafe-cleanup problems privately.
+  - name: Contribution guide
+    url: https://github.com/C00kieMonsta/clean-my-mac/blob/main/CONTRIBUTING.md
+    about: Development setup, tests, and pull request guidance.

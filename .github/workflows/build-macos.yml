@@ -16,6 +16,7 @@ jobs:
   build:
     name: ${{ matrix.arch }} DMG
     runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -60,17 +61,19 @@ jobs:
           fi
 
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa # v4
         with:
           version: 10.20.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: pnpm
 
       - name: Install JavaScript dependencies
@@ -81,17 +84,11 @@ jobs:
 
       - name: Checks
         if: matrix.arch == 'aarch64'
-        run: |
-          pnpm build
-          pnpm typecheck
-          pnpm test
-          cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check
-          cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml
-          cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings
+        run: pnpm check
 
       - name: Import Apple Developer ID certificate
         if: inputs.sign_and_notarize
-        uses: apple-actions/import-codesign-certs@v3
+        uses: apple-actions/import-codesign-certs@63fff01cd422d4b7b855d40ca1e9d34d2de9427d # v3
         with:
           p12-file-base64: ${{ secrets.APPLE_CERTIFICATE }}
           p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -100,7 +97,7 @@ jobs:
         run: pnpm desktop:build --bundles dmg
 
       - name: Attach DMG for review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: clean-my-mac-macos-${{ matrix.arch }}-${{ inputs.sign_and_notarize && 'signed' || 'adhoc' }}
           path: apps/desktop/src-tauri/target/release/bundle/dmg/*.dmg

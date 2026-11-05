@@ -130,8 +130,8 @@ function navigateTo(label: string) {
 }
 
 function addedFolder(
-  path = "/Users/antoineboxho/Developer/Personal/02_projects/talos-labs/target",
-  name = "Talos build output",
+  path = "/Users/developer/Projects/example/target",
+  name = "Example build output",
 ): ScanItem {
   return {
     id: "manual-folder",
@@ -262,7 +262,7 @@ describe("Clean My Mac cleanup review", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Add folder" }));
     const folder = await screen.findByRole("checkbox", {
-      name: "Select Talos build output",
+      name: "Select Example build output",
     });
     expect(folder).toBeChecked();
     expect(screen.getAllByText("Added by you").length).toBeGreaterThan(0);
@@ -306,7 +306,7 @@ describe("Clean My Mac cleanup review", () => {
       expect(bridge.pickCleanupFolder).toHaveBeenCalledWith("scan-123"),
     );
     expect(
-      screen.queryByRole("checkbox", { name: "Select Talos build output" }),
+      screen.queryByRole("checkbox", { name: "Select Example build output" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
@@ -355,13 +355,13 @@ describe("Clean My Mac cleanup review", () => {
         item.id === "cache-old"
           ? {
               ...item,
-              path: "/Users/antoineboxho/Developer/Personal/build/target/debug",
+              path: "/Users/developer/Projects/example/target/debug",
             }
           : item,
       ),
     });
     bridge.pickCleanupFolder.mockResolvedValue(
-      addedFolder("/Users/antoineboxho/Developer/Personal/build/target"),
+      addedFolder("/Users/developer/Projects/example/target"),
     );
     render(<App />);
     await screen.findByText("Macintosh HD");
@@ -371,7 +371,7 @@ describe("Clean My Mac cleanup review", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Add folder" }));
     const folder = await screen.findByRole("checkbox", {
-      name: "Select Talos build output",
+      name: "Select Example build output",
     });
     expect(folder).toBeChecked();
     expect(screen.getByText("98 GB selected")).toBeInTheDocument();
@@ -379,7 +379,7 @@ describe("Clean My Mac cleanup review", () => {
     const dialog = await screen.findByRole("dialog", {
       name: "Review your cleanup",
     });
-    expect(within(dialog).getByText("Talos build output")).toBeInTheDocument();
+    expect(within(dialog).getByText("Example build output")).toBeInTheDocument();
     expect(within(dialog).queryByText("Browser cache")).not.toBeInTheDocument();
   });
 

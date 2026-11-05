@@ -4,6 +4,32 @@ Clean My Mac is a native macOS storage inspector and cleaner built with Tauri 2,
 
 Scans run locally. The app does not upload file names, paths, or contents, and it has no analytics or account service. It does not read file contents to calculate sizes. It skips symbolic links. Nothing is removed during a scan.
 
+![Clean My Mac overview in browser preview, showing sample storage and cleanup data](docs/assets/preview.png)
+
+## Get started
+
+The native app requires macOS 13 or later. Install Xcode Command Line Tools, Node.js 22, pnpm 10.20.0, and stable Rust, then run:
+
+```sh
+git clone https://github.com/C00kieMonsta/clean-my-mac.git
+cd clean-my-mac
+pnpm install --frozen-lockfile
+pnpm desktop
+```
+
+Use `pnpm dev` for a browser preview with sample data. It works without the native toolchain and cannot read or change files. See the [contribution guide](CONTRIBUTING.md) for full setup instructions.
+
+The app is in active development. Public signed installers are not yet provided by this repository's build workflow. See [Downloading](#downloading) for the current packaging process.
+
+## Contribute
+
+Contributions are welcome, including bug reports, documentation, tests, accessibility fixes, and new features. Read [CONTRIBUTING.md](CONTRIBUTING.md) for the fork workflow and checks, and the [architecture guide](docs/ARCHITECTURE.md) for a code map.
+
+- [Report a bug, suggest a feature, or ask a question](https://github.com/C00kieMonsta/clean-my-mac/issues/new/choose).
+- [Find a good first issue](https://github.com/C00kieMonsta/clean-my-mac/labels/good%20first%20issue).
+- [Report a security vulnerability privately](SECURITY.md).
+- Follow the [code of conduct](CODE_OF_CONDUCT.md).
+
 ## Finding clutter
 
 Quick scan checks known coding-agent transcripts, named application and developer caches, selected temporary build output, Xcode DerivedData, and large files directly in Downloads. It also reports selected model and app data as read-only findings. Deep scan adds bounded discovery under common project folders such as `Developer`, `Projects`, `Code`, and `src`. It looks for known build artifacts, dependency folders, and Git-linked worktrees. Worktrees are inspection-only. It can find more locations, but it does not search every disk path.
@@ -28,16 +54,16 @@ The cleanup receipt lists only items successfully moved to Trash by the latest c
 
 The overview uses macOS's available-for-important-use capacity for its used/available headline and bar. This includes both immediately free and reclaimable space. Physical free space is shown separately. Capacity refreshes every 30 seconds without rescanning files. The scanned-folder total is separate from the disk capacity bar because the cleanup scan does not cover the whole disk. macOS decides when to reclaim purgeable space. This estimate is not a measurement of snapshot sizes or a guarantee of space Clean My Mac can free. Local snapshots are listed for information only.
 
-## Run it
+## Development commands
 
-Requirements: macOS 13 or later, Node.js 22 or later, pnpm 10.20.0, and the Rust toolchain.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm desktop
-```
-
-Build the frontend with `pnpm build`. Run project checks with `pnpm typecheck` and `pnpm test`. Build and open the local Mac app with `pnpm desktop:app`. Build an app bundle or disk image with `pnpm desktop:build`.
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Browser preview with sample data |
+| `pnpm desktop` | Native app in development mode on macOS |
+| `pnpm check` | TypeScript, frontend tests and build, Rust formatting, tests, and Clippy |
+| `pnpm test:smoke` | Browser smoke test with the preview running and Google Chrome installed |
+| `pnpm desktop:app` | Build and open a local development app bundle |
+| `pnpm desktop:build` | Build an app bundle and disk image |
 
 See [the build and release guide](docs/RELEASE.md) for local builds and download packaging.
 
@@ -49,6 +75,6 @@ Cleanup scans inspect known locations under your home folder. You can also choos
 
 The manual GitHub Actions workflow builds Apple silicon and Intel DMG files and attaches them to the workflow run. An ad-hoc signed build is for local testing and is not ready for public download. Public distribution requires an Apple Developer ID signature and notarization. Once Apple signing credentials are configured in GitHub Actions, select the signed and notarized option in the workflow.
 
-## Development preview
+## License
 
-Run `pnpm dev` for a browser preview with labeled sample data. Browser preview cannot read or change files. The native app reads real filesystem metadata. With the preview running, `pnpm --filter @clean-my-mac/desktop exec node qa/smoke.mjs` checks the review flow, protected files, search, and minimum window size.
+Clean My Mac is available under the [MIT license](LICENSE). Third-party dependencies retain their own licenses.
