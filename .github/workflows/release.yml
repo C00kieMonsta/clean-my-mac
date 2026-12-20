@@ -100,7 +100,12 @@ jobs:
           p12-password: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
 
       - name: Build universal DMG
-        run: pnpm desktop:build --target universal-apple-darwin --bundles app,dmg
+        run: |
+          # Tauri tries to import a certificate when these are set, even if empty.
+          for key in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [[ -z "${!key}" ]]; then unset "$key"; fi
+          done
+          pnpm desktop:build --target universal-apple-darwin --bundles app,dmg
 
       - name: Prepare release assets
         run: |
