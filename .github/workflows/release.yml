@@ -90,7 +90,7 @@ jobs:
         run: pnpm check
 
       - name: Generate third-party notices
-        run: pnpm licenses
+        run: pnpm notices
 
       - name: Import Apple Developer ID certificate
         if: env.SIGNED == 'true'

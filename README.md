@@ -55,7 +55,7 @@ The storage overview includes space macOS considers reclaimable. The scanned-fol
 | `pnpm test:smoke` | Test the browser preview with Google Chrome |
 | `pnpm desktop:app` | Build and open a local development app bundle |
 | `pnpm desktop:build` | Build an app bundle and disk image |
-| `pnpm licenses` | Regenerate third-party license notices |
+| `pnpm notices` | Regenerate third-party license notices |
 
 The smoke test requires a running preview. Native commands require macOS. See the [build and release guide](docs/RELEASE.md) for packaging and signing.
 

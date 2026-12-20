@@ -79,14 +79,14 @@ For local signed builds, use an installed Developer ID certificate and configure
 
 ## Third-party notices
 
-`pnpm licenses` runs [scripts/third-party-licenses.mjs](../scripts/third-party-licenses.mjs). It collects the license files of every Rust crate linked into the macOS binary and every npm package in the frontend bundle, and writes them to `apps/desktop/src-tauri/licenses/THIRD_PARTY_LICENSES.txt`.
+`pnpm notices` runs [scripts/third-party-licenses.mjs](../scripts/third-party-licenses.mjs). It collects the license files of every Rust crate linked into the macOS binary and every npm package in the frontend bundle, and writes them to `apps/desktop/src-tauri/licenses/THIRD_PARTY_LICENSES.txt`.
 
 The app bundle includes `LICENSE` and `THIRD_PARTY_LICENSES.txt` in `Contents/Resources`. The release workflow regenerates the notices before building and attaches them to the release. Regenerate and commit the file after dependency updates so local builds stay current.
 
 ## Publishing a release
 
 1. Align the app version in the root `package.json`, `apps/desktop/package.json`, `apps/desktop/src-tauri/Cargo.toml`, and `apps/desktop/src-tauri/tauri.conf.json`. Refresh `Cargo.lock` after changing the native package version.
-2. Run `pnpm licenses` and `pnpm check`, then commit and push to `main`.
+2. Run `pnpm notices` and `pnpm check`, then commit and push to `main`.
 3. Tag the reviewed revision and push the tag:
 
    ```sh
