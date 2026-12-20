@@ -12,7 +12,7 @@ After the first successful run of the [CI workflow](../.github/workflows/ci.yml)
 - Require review of outside contributions and resolution of review conversations.
 - Block force pushes and deletion of `main`.
 
-Choose owner bypass settings that allow maintenance without requiring self-approval. Contributor workflows use read-only permissions and do not need signing secrets. Keep release credentials confined to the manual packaging workflow.
+Choose owner bypass settings that allow maintenance without requiring self-approval. Contributor workflows use read-only permissions and do not need signing secrets. Keep release credentials confined to the packaging and release workflows.
 
 ## Issue triage
 

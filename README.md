@@ -4,6 +4,8 @@ A macOS storage inspector and cleaner built with Tauri, Rust, React, and TypeScr
 
 Scans run locally. The app has no analytics or account service and does not upload file names, paths, or contents.
 
+**[Download Clean My Mac for macOS](https://github.com/C00kieMonsta/clean-my-mac/releases/latest/download/Clean-My-Mac.dmg)** (universal DMG for Apple silicon and Intel, macOS 13 or later)
+
 ![Clean My Mac overview with sample storage and cleanup data](docs/assets/preview.png)
 
 ## Features
@@ -53,14 +55,37 @@ The storage overview includes space macOS considers reclaimable. The scanned-fol
 | `pnpm test:smoke` | Test the browser preview with Google Chrome |
 | `pnpm desktop:app` | Build and open a local development app bundle |
 | `pnpm desktop:build` | Build an app bundle and disk image |
+| `pnpm licenses` | Regenerate third-party license notices |
 
 The smoke test requires a running preview. Native commands require macOS. See the [build and release guide](docs/RELEASE.md) for packaging and signing.
 
-## Downloads
+## Download
 
-Build from source using the steps above. The manual packaging workflow produces Apple silicon and Intel DMGs as GitHub Actions artifacts. It does not publish GitHub Releases.
+1. Download [Clean-My-Mac.dmg](https://github.com/C00kieMonsta/clean-my-mac/releases/latest/download/Clean-My-Mac.dmg) from the latest release. The same file runs on Apple silicon and Intel Macs with macOS 13 or later.
+2. Open the DMG and drag **Clean My Mac** to **Applications**.
+3. Open the app from **Applications**.
 
-Default artifacts are ad-hoc signed and intended for local testing. The [release guide](docs/RELEASE.md#signed-distribution) describes Developer ID signing and notarization for public distribution.
+Each [release](https://github.com/C00kieMonsta/clean-my-mac/releases) lists a SHA-256 checksum. To verify the download:
+
+```sh
+shasum -a 256 ~/Downloads/Clean-My-Mac.dmg
+```
+
+### First launch
+
+Release builds are ad-hoc signed and not notarized by Apple, so macOS blocks the first launch. The release notes state when a build is notarized. To open an ad-hoc signed build:
+
+1. Open the app once and close the warning.
+2. Open **System Settings > Privacy & Security**.
+3. In the **Security** section, select **Open Anyway** for Clean My Mac and confirm.
+
+If macOS reports that the app is damaged, remove the download quarantine flag and open it again:
+
+```sh
+xattr -dr com.apple.quarantine "/Applications/Clean My Mac.app"
+```
+
+Only do this for a DMG downloaded from this repository's releases page. You can also build the app from source with the steps above.
 
 ## Contributing
 
@@ -80,4 +105,4 @@ Use the [issue forms](https://github.com/C00kieMonsta/clean-my-mac/issues/new/ch
 
 ## License
 
-[MIT](LICENSE). Third-party dependencies retain their own licenses.
+[MIT](LICENSE). Third-party dependencies retain their own licenses. Their notices are generated into [THIRD_PARTY_LICENSES.txt](apps/desktop/src-tauri/licenses/THIRD_PARTY_LICENSES.txt), shipped inside the app bundle, and attached to each release.

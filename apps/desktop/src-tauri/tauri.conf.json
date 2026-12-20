@@ -37,6 +37,12 @@
       "dmg"
     ],
     "category": "public.app-category.utilities",
+    "copyright": "Copyright (c) 2026 C00kieMonsta and Clean My Mac contributors",
+    "license": "MIT",
+    "resources": {
+      "../../../LICENSE": "LICENSE",
+      "licenses/THIRD_PARTY_LICENSES.txt": "THIRD_PARTY_LICENSES.txt"
+    },
     "shortDescription": "Find and safely clear Mac clutter",
     "longDescription": "See what uses space and move selected caches and old agent transcripts to the macOS Trash.",
     "macOS": {
